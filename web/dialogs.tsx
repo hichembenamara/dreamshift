@@ -559,12 +559,13 @@ export function AccountSwitch({
     const onKey = (e: KeyboardEvent) => {
       if (keyAway() || rowMenuOpen() || inOverlay(e)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Typed in the Settings search beside this page it is text; Esc still closes.
+      if (e.key !== 'Escape' && isTyping(e)) return;
       const cur = rows[active];
       const prov = cur?.type === 'prov' || cur?.type === 'pacct' ? cur.p : null;
       const acct = cur?.type === 'acct' && !server ? cur.a : null;
       const tokenAcct = acct?.token ? acct : null;
-      // Typed in the Settings search beside this page it is text: on AZERTY the 2 key types "é".
-      const n = isTyping(e) ? null : numberKey(e);
+      const n = numberKey(e);
       if (n) pick(rows[n - 1]);
       else if (e.key === 'ArrowDown' || e.key === 'j') setActive((i) => Math.min(rows.length - 1, i + 1));
       else if (e.key === 'ArrowUp' || e.key === 'k') setActive((i) => Math.max(0, i - 1));
