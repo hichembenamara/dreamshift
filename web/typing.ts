@@ -41,6 +41,11 @@ export function isTyping(e?: Event | null): boolean {
   return inField(e?.target) || (typeof document !== "undefined" && inField(document.activeElement)) || inOverlay(e);
 }
 
+/** Whether a page's key handler leaves this key to the field it is typed in: every key but Esc, which the page keeps. */
+export function fieldKey(e: KeyboardEvent): boolean {
+  return e.key !== "Escape" && isTyping(e);
+}
+
 // The terminal reads the keys of a composition itself (xterm.js).
 const OWN_COMPOSING = ".term, .xterm";
 

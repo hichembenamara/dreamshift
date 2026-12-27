@@ -31,7 +31,7 @@ import { SetTitle } from './Settings.tsx';
 import { SubscriptionOrder, type OrderHandle } from './SubscriptionOrder.tsx';
 import { serverText, uiLocale, t, useT, whenAt } from './i18n.ts';
 import { useConfirm } from './ConfirmDialog.tsx';
-import { inOverlay, isTyping } from './typing.ts';
+import { fieldKey, inOverlay } from './typing.ts';
 import { accountLabel, agentIdOf, capHit, statusLoader } from './provideraccount.ts';
 import { inUseFromStatuses, rowInUse, type InUse } from './inuse.ts';
 import { roomOf } from './suborder.ts';
@@ -560,7 +560,7 @@ export function AccountSwitch({
       if (keyAway() || rowMenuOpen() || inOverlay(e)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       // Typed in the Settings search beside this page it is text; Esc still closes.
-      if (e.key !== 'Escape' && isTyping(e)) return;
+      if (fieldKey(e)) return;
       const cur = rows[active];
       const prov = cur?.type === 'prov' || cur?.type === 'pacct' ? cur.p : null;
       const acct = cur?.type === 'acct' && !server ? cur.a : null;

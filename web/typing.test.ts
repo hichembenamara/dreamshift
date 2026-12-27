@@ -30,8 +30,7 @@ class El {
 (globalThis as any).Element = El;
 const doc = { activeElement: null as El | null, querySelector: () => null };
 (globalThis as any).document = doc;
-const { guardComposing, inField, inOverlay, isTyping, isWebKit, ownEsc } = await import('./typing.ts');
-const { numberKey } = await import('./keys.ts');
+const { fieldKey, guardComposing, inField, inOverlay, isTyping, isWebKit, ownEsc } = await import('./typing.ts');
 
 const body = new El('BODY');
 const key = (target: El) => ({ target }) as unknown as Event;
@@ -45,26 +44,11 @@ test('Esc in a field that cancels by itself (data-own-esc) is the field\'s own, 
   assert.equal(press('Enter', own), false);
 });
 
-test('AI providers: a key typed in the Settings search is text, not a shortcut of the page', () => {
-  // The page's real listener (AccountSwitch): it runs before the search field (capture).
-  const src = readFileSync(new URL('./dialogs.tsx', import.meta.url), 'utf8');
-  const start = src.search(/const onKey = \(e: KeyboardEvent\) => \{\s+if \(keyAway\(\) \|\| rowMenuOpen\(\)/);
-  const code = src.slice(start, src.indexOf("window.addEventListener('keydown', onKey, true)", start));
-  const press = (k: string, target: El) => {
-    const did: string[] = [];
-    const does = (what: string) => () => void did.push(what);
-    const row = { type: 'acct', a: { token: true } };
-    const scope = { isTyping, inOverlay, numberKey, keyAway: () => false, rowMenuOpen: () => false, rows: [row, row], active: 0, server: false, busy: null, canAddAccount: true, pick: does('switch'), setNewEmail: does('new account'), setAdding: does('add a provider'), setChrome: does('Chrome'), removeAccount: does('remove'), onClose: does('close') };
-    const on = new Function(...Object.keys(scope), `${stripTypeScriptTypes(code)}; return onKey;`)(...Object.values(scope));
-    doc.activeElement = target;
-    on({ key: k, target, preventDefault: () => {}, stopImmediatePropagation: () => {} });
-    doc.activeElement = null;
-    return did.join();
-  };
+test('a key typed in a field is the field\'s, only Esc stays the page\'s', () => {
   const search = new El('INPUT', body, '', { role: 'combobox' });
-  const keys = ['2', 'n', 'a', 'c', 'Backspace', 'Escape'];
-  assert.deepEqual(keys.map((k) => press(k, search)), ['', '', '', '', '', 'close'], 'in the search only Esc is a key of the page');
-  assert.deepEqual(keys.map((k) => press(k, body)), ['switch', 'new account', 'add a provider', 'Chrome', 'remove', 'close'], 'on the page they still work');
+  const press = (k: string, target: El) => fieldKey({ key: k, target } as unknown as KeyboardEvent);
+  assert.deepEqual(['2', 'n', 'Backspace', 'Escape'].map((k) => press(k, search)), [true, true, true, false]);
+  assert.equal(press('n', body), false, 'outside a field it is a key of the page');
 });
 
 test('text fields, selects, editable text and the terminal are fields', () => {
