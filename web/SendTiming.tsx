@@ -3,7 +3,7 @@
 // "Sending… Undo (Z)" toast with its countdown, the Send later picker (⌘⇧↵), the "Remind me" control (⇧H, ⌘⇧H while
 // typing), a conversation's "Scheduled for …" line, the Scheduled view and the undo window's row in Settings.
 // The rules are pure in sendlater.ts. Styles: css/inbox-send.css.
-import { ariaKeys } from "./keys.ts";
+import { ariaKeys, numberKey } from "./keys.ts";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "./api.ts";
@@ -393,7 +393,8 @@ export function RemindControl({ value, onChange, open, setOpen, keyHint }: { val
       if (e.key === "ArrowDown" || e.key === "j") return take(), setAct((a) => (a + 1) % choices.length);
       if (e.key === "ArrowUp" || e.key === "k") return take(), setAct((a) => (a - 1 + choices.length) % choices.length);
       if (e.key === "Enter") return take(), setAct((a) => (choices[a]?.run(), a));
-      if (/^[1-9]$/.test(e.key) && choices[Number(e.key) - 1]) return take(), choices[Number(e.key) - 1].run();
+      const n = numberKey(e);
+      if (n && choices[n - 1]) return take(), choices[n - 1].run();
     };
     const away = (e: MouseEvent) => !menu.current?.contains(e.target as Node) && setOpen(false);
     window.addEventListener("keydown", on, true);

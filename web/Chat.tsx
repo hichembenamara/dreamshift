@@ -1,7 +1,7 @@
 import { Camera } from "./Camera.tsx";
 // The conversation of one task, laid out like Claude Code desktop.
 import { expression } from "./botface.ts";
-import { ariaKeys } from "./keys.ts";
+import { ariaKeys, numberKey } from "./keys.ts";
 import { botTitleText } from "./botface.ts";
 import { ChatGraph, useChatGraph } from "./BotGoal.tsx";
 import { botAlertOf, BotFace, followBotPointer, stopBotPointer } from "./BotFace.tsx";
@@ -1552,7 +1552,7 @@ function RewindDialog({ task, events, start, onClose, onRestored }: {
       e.preventDefault();
       return;
     }
-    const c = CHOICES.find((x) => x.key === e.key);
+    const c = CHOICES.find((x) => x.key === String(numberKey(e)));
     if (c) {
       e.preventDefault();
       void run(c);

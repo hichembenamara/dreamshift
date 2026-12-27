@@ -1,7 +1,7 @@
 import { ProviderEmailForm } from './ProviderEmail.tsx';
 import { useAntigravitySignIn } from './AntigravitySignIn.tsx';
 import { useCodexSignIn } from './CodexSignIn.tsx';
-import { ariaKeys, keyText, modKey } from './keys.ts';
+import { ariaKeys, keyText, modKey, numberKey } from './keys.ts';
 import { paletteKeys } from './keymap.ts';
 import { fold, rankBy } from './search.ts';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -31,7 +31,7 @@ import { SetTitle } from './Settings.tsx';
 import { SubscriptionOrder, type OrderHandle } from './SubscriptionOrder.tsx';
 import { serverText, uiLocale, t, useT, whenAt } from './i18n.ts';
 import { useConfirm } from './ConfirmDialog.tsx';
-import { inOverlay } from './typing.ts';
+import { inOverlay, isTyping } from './typing.ts';
 import { accountLabel, agentIdOf, capHit, statusLoader } from './provideraccount.ts';
 import { inUseFromStatuses, rowInUse, type InUse } from './inuse.ts';
 import { roomOf } from './suborder.ts';
@@ -563,7 +563,9 @@ export function AccountSwitch({
       const prov = cur?.type === 'prov' || cur?.type === 'pacct' ? cur.p : null;
       const acct = cur?.type === 'acct' && !server ? cur.a : null;
       const tokenAcct = acct?.token ? acct : null;
-      if (/^[1-9]$/.test(e.key)) pick(rows[Number(e.key) - 1]);
+      // Typed in the Settings search beside this page it is text: on AZERTY the 2 key types "é".
+      const n = isTyping(e) ? null : numberKey(e);
+      if (n) pick(rows[n - 1]);
       else if (e.key === 'ArrowDown' || e.key === 'j') setActive((i) => Math.min(rows.length - 1, i + 1));
       else if (e.key === 'ArrowUp' || e.key === 'k') setActive((i) => Math.max(0, i - 1));
       else if (e.key === 'Enter') pick(cur);
